@@ -1,3 +1,9 @@
+![DNS CLI architecture](images/dns_logo.jpeg)
+[![Tests](https://github.com/jbconsultantsllc/dns/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/jbconsultantsllc/dns/actions/workflows/tests.yml)
+[![CodeQL](https://github.com/jbconsultantsllc/dns/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main)](https://github.com/jbconsultantsllc/dns/actions/workflows/github-code-scanning/codeql)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
+[![License](https://img.shields.io/github/license/jbconsultantsllc/dns)](LICENSE)
+
 # dns
 
 A small command-line tool for looking up DNS records. It can also ask 16 public DNS resolvers for the same name, so you can see whether they all agree.
