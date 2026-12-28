@@ -3,6 +3,7 @@ Tests for the DNS lookups. No real DNS queries are sent.
 '''
 
 import dns.resolver
+import dns.rrset
 import pytest
 
 from dns_records import records
@@ -43,9 +44,28 @@ def test_prints_the_record(monkeypatch, capsys, lookup):
     assert 'test-value' in capsys.readouterr().out
 
 
-@pytest.mark.parametrize('lookup', LOOKUPS)
-@pytest.mark.parametrize('error', [dns.resolver.NoAnswer(), dns.resolver.NXDOMAIN()])
-def test_handles_missing_records(monkeypatch, capsys, lookup, error):
+def test_caa(monkeypatch, capsys):
+    fake_resolve(monkeypatch, dns.rrset.from_text(DOMAIN + '.', 60, 'IN', 'CAA', '0 issue "ca.test"'))
+    records.get_caa_records(DOMAIN)
+    assert 'ca.test' in capsys.readouterr().out
+
+
+def test_dmarc_joins_split_records(monkeypatch, capsys):
+    fake_resolve(monkeypatch, dns.rrset.from_text(
+        '_dmarc.' + DOMAIN + '.', 60, 'IN', 'TXT', '"v=DMARC1; " "p=reject"'))
+    records.get_dmarc_records(DOMAIN)
+    assert 'v=DMARC1; p=reject' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('lookup', LOOKUPS + [
+    records.get_caa_records, records.get_dmarc_records, records.get_ds_records])
+@pytest.mark.parametrize('error', [
+    dns.resolver.NoAnswer(),
+    dns.resolver.NXDOMAIN(),
+    dns.resolver.NoNameservers(),
+    dns.resolver.LifetimeTimeout(timeout=5, errors=[]),
+])
+def test_handles_failed_lookups(monkeypatch, capsys, lookup, error):
     fake_resolve(monkeypatch, error)
     lookup(DOMAIN)
     assert DOMAIN in capsys.readouterr().out
