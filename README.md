@@ -43,7 +43,9 @@ python dns_search.py -mx example.com
 | `-ns` | Name servers |
 | `-soa` | Start of authority |
 | `-txt` | TXT records, including SPF |
+| `-ds` | Whether the domain's DNSSEC key matches the DS record at its registry |
 | `-s`, `--sentinel` | IPv4 and IPv6 addresses from every public resolver on the list |
+| `-v`, `--version` | Shows the version |
 | `-h`, `--help` | Lists the options |
 
 Combine options to look up several record types at once:
@@ -57,6 +59,32 @@ If you leave out the name, the tool asks for it. You can also pipe it in:
 ```bash
 echo example.com | python dns_search.py -txt
 ```
+
+## DNSSEC check
+
+DNSSEC only protects a domain when the DS record published by its parent zone (such as `.com`) matches the domain's own key-signing key. `-ds` compares the two:
+
+```bash
+python dns_search.py -ds example.com
+```
+
+```text
+##################
+# DNSSEC Records #
+##################
+
+12345 13 2 <digest> -> MATCH
+```
+
+Each line is the DS record that one of the domain's key-signing keys should have, followed by the result:
+
+| Result | Meaning |
+| --- | --- |
+| `MATCH` | The parent zone publishes a DS record for this key |
+| `NOT PUBLISHED` | The parent zone publishes DS records, but none for this key. That's normal for a spare key during a key change. If no key matches, DNSSEC is broken |
+| `No answer` | The domain has no DS record or no keys, so DNSSEC isn't fully set up |
+
+This checks that the records match. It doesn't verify signatures, so use a tool such as [DNSViz](https://dnsviz.net/) for a full check.
 
 ## Sentinel mode
 
@@ -103,7 +131,8 @@ Quad9,9.9.9.9
 - If you give a name but no record type, the tool exits without printing anything.
 - Run the tool from the root of the repo. Sentinel mode won't find its resolver list from anywhere else.
 - Sentinel mode shows a Python error if the domain doesn't exist or a resolver refuses the query.
-- `-mx`, `-ns`, `-soa` and `-txt` also show a Python error when the domain exists but has no record of that type.
+- `-ds` shows a Python error if the domain doesn't exist or the resolver refuses the query. A resolver that validates DNSSEC refuses when a domain's DNSSEC is broken.
+- `-ds` only compares SHA-256 DS records. A domain that publishes only another type, such as SHA-384, shows `NOT PUBLISHED`.
 - If one resolver times out or returns no addresses in sentinel mode, the rest of that address check is skipped.
 
 ## Project layout
@@ -111,7 +140,7 @@ Quad9,9.9.9.9
 ```text
 dns_search.py              Command-line entry point
 control/args.py            Command-line options
-dns_records/records.py     Single-record lookups
+dns_records/records.py     Single-record lookups and the DNSSEC check
 resolver/sentinel.py       Multi-resolver comparison
 resolver/dns_servers.csv   Public resolvers used by sentinel mode
 ```
