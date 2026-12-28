@@ -38,6 +38,22 @@ def get_aaaa_record(url_addy):
     except dns.resolver.NXDOMAIN:
         print('Domain:', url_addy, 'does not exist')
 
+def get_caa_records(url_addy):
+    try:
+        answers = dns.resolver.resolve(url_addy, 'CAA')
+        for rdata in answers:
+            # rdata is an instance of dns.rdtypes.ANY.CAA.CAA
+            print(f"Full Record: {rdata.to_text()}")
+            print(f"Flags:       {rdata.flags}")
+            print(f"Tag:         {rdata.tag.decode('utf-8')}")
+            print(f"Value:       {rdata.value.decode('utf-8')}")
+            print("-" * 30)
+
+    except dns.resolver.NoAnswer:
+        print(f"No CAA records found for {url_addy}")
+    except dns.resolver.NXDOMAIN:
+        print(f"Domain {url_addy} does not exist")
+
 def get_ns_server(url_addy):
     '''
     Return the configured name servers for the domain
@@ -105,6 +121,21 @@ def get_mx_records(url_addy):
         print('\nNo MX records exist for', url_addy)
     except dns.resolver.NXDOMAIN:
         print('Domain:', url_addy, 'does not exist')
+
+def get_dmarc_records(url_addy):
+    '''
+    Get the DMARC policy of the domain
+    '''
+    try:
+        query_result = dns.resolver.resolve('_dmarc.' + url_addy, 'TXT')
+        print('################')
+        print('# DMARC Record #')
+        print('################\n')
+        for record in query_result:
+            print(b''.join(record.strings).decode())
+        print('\n')
+    except (dns.resolver.NoAnswer, dns.resolver.NXDOMAIN):
+        print('\nNo DMARC record exists for', url_addy)
 
 def get_ds_records(url_addy):
     '''
