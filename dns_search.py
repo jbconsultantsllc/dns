@@ -7,7 +7,6 @@ Script to perform various DNS query tasks
 __author__ = 'Jason Brown'
 __email__ = 'jason@jasonbrown.us'
 __date__ = '20261228'
-__version__ = '1.2.0'
 
 from control.args import parse_args
 from dns_records import records
