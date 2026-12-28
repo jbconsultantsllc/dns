@@ -50,6 +50,8 @@ def get_ns_server(url_addy):
         for fqdn in query_result:
             print(fqdn.to_text())
         print('\n')
+    except dns.resolver.NoAnswer:
+        print('\nNo NS records exist for', url_addy)
     except dns.resolver.NXDOMAIN:
         print('\nDomain ', url_addy, 'does not exist')
 
@@ -65,8 +67,10 @@ def get_soa_server(url_addy):
         for fqdn in query_result:
             print(fqdn.to_text())
         print('\n')
+    except dns.resolver.NoAnswer:
+        print('\nNo SOA records exist for', url_addy)
     except dns.resolver.NXDOMAIN:
-        print('\nDomain ', url_addy, 'does not exist')
+        print('Domain:', url_addy, 'does not exist')
 
 def get_txt_records(url_addy):
     '''
@@ -80,8 +84,10 @@ def get_txt_records(url_addy):
         for fqdn in query_result:
             print(fqdn.to_text())
         print('\n')
+    except dns.resolver.NoAnswer:
+        print('\nNo TXT records exist for', url_addy)
     except dns.resolver.NXDOMAIN:
-        print('\nDomain ', url_addy, 'does not exist')
+        print('Domain:', url_addy, 'does not exist')
 
 def get_mx_records(url_addy):
     '''
@@ -95,5 +101,7 @@ def get_mx_records(url_addy):
         for fqdn in query_result:
             print(fqdn.to_text())
         print('\n')
+    except dns.resolver.NoAnswer:
+        print('\nNo MX records exist for', url_addy)
     except dns.resolver.NXDOMAIN:
-        print('\nDomain ', url_addy, 'does not exist')
+        print('Domain:', url_addy, 'does not exist')
