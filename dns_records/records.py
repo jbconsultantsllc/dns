@@ -107,6 +107,9 @@ def get_mx_records(url_addy):
         print('Domain:', url_addy, 'does not exist')
 
 def get_ds_records(url_addy):
+    '''
+    Check that each published DS record matches one of the domain's keys
+    '''
     try:
         published = dns.resolver.resolve(url_addy, 'DS').rrset
         dnskey_rrset = dns.resolver.resolve(url_addy, 'DNSKEY').rrset
@@ -115,10 +118,25 @@ def get_ds_records(url_addy):
         print('# DNSSEC Records #')
         print('##################\n')
 
-        for key in dnskey_rrset:
-            if key.flags & dns.dnssec.Flag.SEP:
-                ds = dns.dnssec.make_ds(dnskey_rrset.name, key, "SHA256")
-                status = 'MATCH' if ds in published else 'NOT PUBLISHED'
-                print(ds.to_text(), '->', status)
+        for ds in published:
+            print(ds.to_text(), '->', ds_status(ds, dnskey_rrset))
+        print('\n')
     except dns.resolver.NoAnswer:
-        print('No answer')
+        print('\nNo DS or DNSKEY records exist for', url_addy)
+    except dns.resolver.NXDOMAIN:
+        print('Domain:', url_addy, 'does not exist')
+    except dns.resolver.NoNameservers:
+        print('Lookup refused for', url_addy, '- DNSSEC may be broken')
+
+
+def ds_status(ds, dnskey_rrset):
+    '''
+    Compare one DS record with the domain's keys, using the DS record's own digest type
+    '''
+    try:
+        for key in dnskey_rrset:
+            if dns.dnssec.make_ds(dnskey_rrset.name, key, ds.digest_type, validating=True) == ds:
+                return 'MATCH'
+    except dns.dnssec.UnsupportedAlgorithm:
+        return 'UNKNOWN DIGEST TYPE'
+    return 'NO MATCHING KEY'
