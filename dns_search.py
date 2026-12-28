@@ -13,6 +13,8 @@ from dns_records import records
 from resolver import sentinel
 
 def main(args, url_addy):
+    if True not in vars(args).values():
+        args.a = True
     if args.a:
         records.get_a_record(url_addy)
     if args.aaaa:
@@ -31,8 +33,11 @@ def main(args, url_addy):
         sentinel.get_a_addresses(url_addy)
         sentinel.get_aaaa_addresses(url_addy)
 
-
 if __name__ == '__main__':
     args = parse_args()
     url_addy = args.url or input('Enter in URL: ').strip()
     main(args, url_addy)
+
+
+
+
