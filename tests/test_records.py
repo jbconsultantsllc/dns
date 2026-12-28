@@ -7,6 +7,8 @@ import pytest
 
 from dns_records import records
 
+DOMAIN = 'example.test'
+
 LOOKUPS = [
     records.get_a_record,
     records.get_aaaa_record,
@@ -37,7 +39,7 @@ def fake_resolve(monkeypatch, result):
 @pytest.mark.parametrize('lookup', LOOKUPS)
 def test_prints_the_record(monkeypatch, capsys, lookup):
     fake_resolve(monkeypatch, [FakeRecord('test-value')])
-    lookup('example.com')
+    lookup(DOMAIN)
     assert 'test-value' in capsys.readouterr().out
 
 
@@ -45,5 +47,5 @@ def test_prints_the_record(monkeypatch, capsys, lookup):
 @pytest.mark.parametrize('error', [dns.resolver.NoAnswer(), dns.resolver.NXDOMAIN()])
 def test_handles_missing_records(monkeypatch, capsys, lookup, error):
     fake_resolve(monkeypatch, error)
-    lookup('example.com')
-    assert 'example.com' in capsys.readouterr().out
+    lookup(DOMAIN)
+    assert DOMAIN in capsys.readouterr().out
