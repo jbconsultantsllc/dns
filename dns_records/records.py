@@ -1,7 +1,7 @@
 '''
 This module is called from dns_search to query records
 '''
-
+import dns.dnssec
 import dns.resolver
 
 def get_a_record(url_addy):
@@ -105,3 +105,20 @@ def get_mx_records(url_addy):
         print('\nNo MX records exist for', url_addy)
     except dns.resolver.NXDOMAIN:
         print('Domain:', url_addy, 'does not exist')
+
+def get_ds_records(url_addy):
+    try:
+        published = dns.resolver.resolve(url_addy, 'DS').rrset
+        dnskey_rrset = dns.resolver.resolve(url_addy, 'DNSKEY').rrset
+
+        print('##################')
+        print('# DNSSEC Records #')
+        print('##################\n')
+
+        for key in dnskey_rrset:
+            if key.flags & dns.dnssec.Flag.SEP:
+                ds = dns.dnssec.make_ds(dnskey_rrset.name, key, "SHA256")
+                status = 'MATCH' if ds in published else 'NOT PUBLISHED'
+                print(ds.to_text(), '->', status)
+    except dns.resolver.NoAnswer:
+        print('No answer')

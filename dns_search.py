@@ -6,7 +6,7 @@ Script to perform various DNS query tasks
 
 __author__ = 'Jason Brown'
 __email__ = 'jason@jasonbrown.us'
-__date__ = '20261225'
+__date__ = '20261228'
 
 from control.args import parse_args
 from dns_records import records
@@ -25,6 +25,8 @@ def main(args, url_addy):
         records.get_soa_server(url_addy)
     if args.txt:
         records.get_txt_records(url_addy)
+    if args.ds:
+        records.get_ds_records(url_addy)
     if args.sentinel:
         sentinel.get_a_addresses(url_addy)
         sentinel.get_aaaa_addresses(url_addy)
