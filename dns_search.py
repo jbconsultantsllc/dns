@@ -19,10 +19,14 @@ def main(args, url_addy):
         records.get_a_record(url_addy)
     if args.aaaa:
         records.get_aaaa_record(url_addy)
+    if args.caa:
+        records.get_caa_records(url_addy)
     if args.ns:
         records.get_ns_server(url_addy)
     if args.mx:
         records.get_mx_records(url_addy)
+    if args.dmarc:
+        records.get_dmarc_records(url_addy)
     if args.soa:
         records.get_soa_server(url_addy)
     if args.txt:
