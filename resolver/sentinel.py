@@ -19,13 +19,13 @@ def get_a_addresses(url_addy):
             nserver[dns_resolver] = ip_address
 
     try:
-        print('##################')
-        print('# IPv4 Addresses #')
-        print('##################\n')
+        print(f'##################')
+        print(f'# IPv4 Addresses #')
+        print(f'##################\n')
         for x, y in nserver.items():
             resolver = dns.resolver.Resolver(configure=False)
             resolver.nameservers = [y]
-            print('#-', x, '(', y, ')', '-#')
+            print(f'#-', x, '(', y, ')', '-#')
             query_result = resolver.resolve(url_addy, 'A')
             print('---------------')
             for fqdn in query_result:
@@ -53,13 +53,13 @@ def get_aaaa_addresses(url_addy):
             nserver[dns_resolver] = ip_address
 
     try:
-        print('##################')
-        print('# IPv6 Addresses #')
-        print('##################\n')
+        print(f'##################')
+        print(f'# IPv6 Addresses #')
+        print(f'##################\n')
         for x, y in nserver.items():
             resolver = dns.resolver.Resolver(configure=False)
             resolver.nameservers = [y]
-            print('#-', x, '(', y, ')', '-#')
+            print(f'#-', x, '(', y, ')', '-#')
             query_result = resolver.resolve(url_addy, 'AAAA')
             print('---------------')
             for fqdn in query_result:
